@@ -12,8 +12,8 @@ export function Header() {
                 </Link>
                 <nav className="hidden md:flex gap-6 text-sm font-medium text-gray-600">
                     <Link href="/speeches" className="hover:text-indigo-600 transition-colors">My Speeches</Link>
-                    <a href="/#features" className="hover:text-indigo-600 transition-colors">Features</a>
-                    <a href="/#how-it-works" className="hover:text-indigo-600 transition-colors">How it Works</a>
+                    <Link href="/#features" className="hover:text-indigo-600 transition-colors">Features</Link>
+                    <Link href="/#how-it-works" className="hover:text-indigo-600 transition-colors">How it Works</Link>
                 </nav>
             </div>
         </header>

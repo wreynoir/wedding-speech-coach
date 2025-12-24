@@ -24,7 +24,6 @@ export default function MySpeeches() {
 
             // Get the current draft
             const draftStr = localStorage.getItem('wedding-speech-draft');
-            const wizardStr = localStorage.getItem('wedding-speech-wizard');
 
             if (draftStr) {
                 try {
@@ -48,7 +47,7 @@ export default function MySpeeches() {
         loadSpeeches();
     }, []);
 
-    const handleViewSpeech = (speechId: string) => {
+    const handleViewSpeech = () => {
         router.push('/editor');
     };
 
@@ -121,7 +120,7 @@ export default function MySpeeches() {
                                 <div className="flex gap-2">
                                     <Button
                                         size="sm"
-                                        onClick={() => handleViewSpeech(speech.id)}
+                                        onClick={() => handleViewSpeech()}
                                     >
                                         Edit Speech
                                     </Button>
