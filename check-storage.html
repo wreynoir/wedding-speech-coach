@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Check LocalStorage</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: white; }
+        pre { background: #f5f5f5; padding: 15px; border-radius: 5px; overflow: auto; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; background: #6366f1; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #4f46e5; }
+    </style>
+</head>
+<body>
+    <h1>LocalStorage Data Recovery</h1>
+    
+    <h2>Saved Speech Draft:</h2>
+    <pre id="draft">No draft found</pre>
+    
+    <h2>Wizard Progress:</h2>
+    <pre id="wizard">No wizard data found</pre>
+    
+    <button onclick="clearAll()">Clear All Storage</button>
+    <button onclick="location.reload()">Refresh</button>
+    <button onclick="window.location.href='http://localhost:3002'">Go to App</button>
+    
+    <script>
+        const draft = localStorage.getItem('wedding-speech-draft');
+        const wizard = localStorage.getItem('wedding-speech-wizard');
+        
+        if (draft) {
+            document.getElementById('draft').textContent = JSON.stringify(JSON.parse(draft), null, 2);
+        }
+        
+        if (wizard) {
+            document.getElementById('wizard').textContent = JSON.stringify(JSON.parse(wizard), null, 2);
+        }
+        
+        function clearAll() {
+            if (confirm('Clear all localStorage data? This will delete your speech and wizard progress.')) {
+                localStorage.clear();
+                alert('Storage cleared!');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

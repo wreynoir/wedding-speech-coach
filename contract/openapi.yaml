@@ -1,0 +1,281 @@
+openapi: 3.1.0
+info:
+  title: Wedding Speech Coach API
+  description: API for generating and refining wedding speeches using AI
+  version: 1.0.0
+  contact:
+    name: API Support
+
+servers:
+  - url: /api/v1
+    description: Local development server
+
+paths:
+  /drafts/generate:
+    post:
+      operationId: generateDraft
+      summary: Generate a speech draft
+      description: |
+        Creates an initial speech draft based on user inputs from the wizard.
+        The AI generates a complete speech respecting tone, length, and boundaries.
+      tags:
+        - Drafts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateDraftRequest'
+            example:
+              role: "best_man"
+              relationship: "We've been best friends since college. Met freshman year in the dorms."
+              anecdotes:
+                - "The time he got lost in Barcelona and ended up at a flamenco show"
+                - "How he practiced proposing in front of my dog"
+              tone: "balanced"
+              lengthMinutes: 3
+              audience:
+                - "elders_present"
+                - "kids_present"
+              boundaries: "Don't mention his ex or the Vegas trip"
+      responses:
+        '200':
+          description: Draft generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftResponse'
+              example:
+                draftId: "draft_abc123"
+                content: "Ladies and gentlemen, for those who don't know me, I'm Jake, and I've had the privilege of being Tom's best friend for the past twelve years..."
+                wordCount: 450
+                estimatedMinutes: 3
+                createdAt: "2024-01-15T10:30:00Z"
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: AI generation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Service temporarily unavailable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /drafts/refine:
+    post:
+      operationId: refineDraft
+      summary: Refine an existing draft
+      description: |
+        Applies a refinement action to an existing draft.
+        Supports actions like shortening, adding humor, or changing tone.
+      tags:
+        - Drafts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefineDraftRequest'
+            example:
+              draftId: "draft_abc123"
+              currentContent: "Ladies and gentlemen, for those who don't know me..."
+              action: "add_humor"
+              instructions: "Add a light joke about his golf obsession"
+      responses:
+        '200':
+          description: Draft refined successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftResponse'
+        '400':
+          description: Invalid request parameters
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Draft not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: AI refinement failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+
+components:
+  schemas:
+    SpeakerRole:
+      type: string
+      enum:
+        - best_man
+        - maid_of_honor
+        - parent
+        - other
+      description: The role of the person giving the speech
+
+    ToneType:
+      type: string
+      enum:
+        - heartfelt
+        - funny
+        - balanced
+        - formal
+      description: The desired tone of the speech
+
+    AudienceType:
+      type: string
+      enum:
+        - kids_present
+        - elders_present
+        - work_colleagues
+      description: Audience composition flags
+
+    RefineAction:
+      type: string
+      enum:
+        - shorten
+        - lengthen
+        - add_humor
+        - more_heartfelt
+        - more_formal
+        - less_formal
+        - regenerate
+      description: Type of refinement to apply
+
+    GenerateDraftRequest:
+      type: object
+      required:
+        - role
+        - relationship
+        - tone
+        - lengthMinutes
+      properties:
+        role:
+          $ref: '#/components/schemas/SpeakerRole'
+        relationship:
+          type: string
+          minLength: 10
+          maxLength: 1000
+          description: Description of the speaker's relationship to the couple
+        anecdotes:
+          type: array
+          items:
+            type: string
+            maxLength: 2000
+          minItems: 0
+          maxItems: 5
+          description: Personal stories or memories to include
+        tone:
+          $ref: '#/components/schemas/ToneType'
+        lengthMinutes:
+          type: integer
+          minimum: 1
+          maximum: 10
+          description: Target speech length in minutes
+        audience:
+          type: array
+          items:
+            $ref: '#/components/schemas/AudienceType'
+          description: Flags indicating audience composition
+        boundaries:
+          type: string
+          maxLength: 500
+          description: Topics or subjects to avoid in the speech
+
+    RefineDraftRequest:
+      type: object
+      required:
+        - currentContent
+        - action
+      properties:
+        draftId:
+          type: string
+          description: Optional ID of the original draft
+        currentContent:
+          type: string
+          minLength: 1
+          maxLength: 10000
+          description: The current speech content to refine
+        action:
+          $ref: '#/components/schemas/RefineAction'
+        instructions:
+          type: string
+          maxLength: 500
+          description: Additional instructions for the refinement
+
+    DraftResponse:
+      type: object
+      required:
+        - draftId
+        - content
+        - wordCount
+        - estimatedMinutes
+        - createdAt
+      properties:
+        draftId:
+          type: string
+          description: Unique identifier for the draft
+        content:
+          type: string
+          description: The generated or refined speech content
+        wordCount:
+          type: integer
+          description: Number of words in the speech
+        estimatedMinutes:
+          type: number
+          format: float
+          description: Estimated speaking time in minutes
+        createdAt:
+          type: string
+          format: date-time
+          description: Timestamp when the draft was created/updated
+
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              enum:
+                - VALIDATION_ERROR
+                - NOT_FOUND
+                - GENERATION_FAILED
+                - SERVICE_UNAVAILABLE
+                - INTERNAL_ERROR
+              description: Machine-readable error code
+            message:
+              type: string
+              description: Human-readable error message
+            details:
+              type: object
+              additionalProperties: true
+              description: Additional error context (e.g., field-level validation errors)
